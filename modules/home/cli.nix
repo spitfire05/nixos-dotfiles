@@ -60,6 +60,7 @@
     yq-go # yaml/json/xml processor
     curlie # httpie-like curl frontend
     sd # sed-like find & replace
+    hexyl # Binary viewer
 
     # nix workflow
     nix-output-monitor # pretty build output (`nom`)
