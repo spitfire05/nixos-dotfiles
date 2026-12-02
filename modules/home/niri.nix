@@ -170,7 +170,7 @@
 
       {
         matches = [
-          {app-id = "vesktop";}
+          {app-id = "discord";}
         ];
         open-on-workspace = "chat";
         open-maximized = true;
