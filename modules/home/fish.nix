@@ -44,6 +44,9 @@
 
       # Keep fish inside `nix-shell` instead of falling back to bash.
       ${pkgs.any-nix-shell}/bin/any-nix-shell fish --info-right | source
+
+      # Bind CTRL-Z to fg
+      bind \cz 'fg 2>/dev/null; commandline -f repaint'
     '';
   };
 }
