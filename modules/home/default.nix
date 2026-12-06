@@ -9,6 +9,7 @@
   isLinux = !isDarwin;
 
   common = [
+    ./claude-code.nix
     ./cli.nix
     ./fish.nix
     ./starship.nix
@@ -16,7 +17,6 @@
     ./direnv.nix
     ./helix.nix
     ./yazi.nix
-    ./opencode.nix
   ];
 
   linuxOnly = [
