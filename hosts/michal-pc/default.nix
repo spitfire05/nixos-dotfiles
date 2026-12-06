@@ -91,7 +91,7 @@
 
   # Host-specific packages
   environment.systemPackages = with pkgs; [
-    nvtopPackages.nvidia
+    nvtop
   ];
 
   # The release this config was written against. Do NOT bump casually after
