@@ -9,7 +9,7 @@
   isLinux = !isDarwin;
 
   common = [
-    ./claude-code.nix
+    ./claude
     ./cli.nix
     ./fish.nix
     ./starship.nix
