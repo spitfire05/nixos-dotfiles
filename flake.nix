@@ -52,6 +52,12 @@
       url = "github:spitfire05/curseforge-appimage-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Terminal text effects (Rust port of TTE), used by the screensaver.
+    ttfx = {
+      url = "github:omacom/ttfx";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {

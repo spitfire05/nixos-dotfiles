@@ -409,6 +409,7 @@
         "nixpkgs": "nixpkgs_2",
         "noctalia": "noctalia",
         "stylix": "stylix",
+        "ttfx": "ttfx",
         "zen-browser": "zen-browser"
       }
     },
@@ -522,6 +523,26 @@
       "original": {
         "owner": "tinted-theming",
         "repo": "base16-zed",
+        "type": "github"
+      }
+    },
+    "ttfx": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792908368,
+        "narHash": "sha256-/cECljrthspJsg6fgWMm4QIv8V3FJLuP/pbZoRKFVAc=",
+        "owner": "omacom",
+        "repo": "ttfx",
+        "rev": "14ed2742596f0056b13e25d14a83ea851adc2294",
+        "type": "github"
+      },
+      "original": {
+        "owner": "omacom",
+        "repo": "ttfx",
         "type": "github"
       }
     },

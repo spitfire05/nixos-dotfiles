@@ -33,6 +33,7 @@
     ./gtk.nix
     ./niri.nix
     ./noctalia.nix
+    ./screensaver.nix
     ./media.nix
     ./moonshine.nix
     ./discord.nix
