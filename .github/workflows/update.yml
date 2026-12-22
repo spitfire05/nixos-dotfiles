@@ -45,9 +45,9 @@ jobs:
           - name: DPF664KK9
             runner: ubuntu-latest
             attr: nixosConfigurations.DPF664KK9.config.system.build.toplevel
-          - name: michal-macbook
-            runner: macos-latest
-            attr: darwinConfigurations.michal-macbook.system
+          # - name: michal-macbook
+          #   runner: macos-latest
+          #   attr: darwinConfigurations.michal-macbook.system
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
