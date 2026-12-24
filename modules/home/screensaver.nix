@@ -62,10 +62,28 @@
   };
 
   # Opens a fullscreen screensaver terminal on every output.
+  #
+  # Without arguments it starts the Idle screensaver and exits once the windows
+  # are open. With --lock it starts the Manual screensaver: it then waits until
+  # every screensaver window on every output has closed, however it ended, and
+  # asks noctalia for a Lock exactly once. The launcher's own command line never
+  # contains the app id, so its `pgrep` cannot match the launcher itself.
   launch = pkgs.writeShellApplication {
     name = "nixos-screensaver-launch";
-    runtimeInputs = [pkgs.jq pkgs.procps config.programs.niri.package];
+    runtimeInputs = [
+      pkgs.jq
+      pkgs.procps
+      config.programs.niri.package
+      config.programs.noctalia.package
+    ];
     text = ''
+      lock=false
+      if [[ "''${1:-}" == "--lock" ]]; then
+        lock=true
+      fi
+
+      # A Screensaver is already running: do nothing new, not even wait to
+      # Lock, so a second Mod+Ctrl+L press doesn't start a second waiter.
       pgrep -f '${appIdPattern}' >/dev/null && exit 0
 
       count() {
@@ -93,6 +111,13 @@
       done
 
       niri msg action focus-monitor "$focused"
+
+      if $lock; then
+        while pgrep -f '${appIdPattern}' >/dev/null; do
+          sleep 0.5
+        done
+        noctalia msg session lock
+      fi
     '';
   };
 in {
@@ -116,9 +141,12 @@ in {
       }
     ];
 
-    binds."Mod+Ctrl+L".action.spawn = lib.getExe launch;
+    # Manual screensaver: a Lock follows when it ends.
+    binds."Mod+Ctrl+L".action.spawn = [(lib.getExe launch) "--lock"];
   };
 
+  # Idle screensaver: no --lock, so it ends without a Lock; the idle Lock
+  # timeout stays the only idle Lock.
   programs.noctalia.settings.idle = {
     behavior_order = lib.mkBefore ["screensaver"];
     behavior.screensaver = {
