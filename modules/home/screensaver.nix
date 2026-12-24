@@ -64,31 +64,54 @@
   # Opens a fullscreen screensaver terminal on every output.
   #
   # Without arguments it starts the Idle screensaver and exits once the windows
-  # are open. With --lock it starts the Manual screensaver: it then waits until
-  # every screensaver window on every output has closed, however it ended, and
-  # asks noctalia for a Lock exactly once. The launcher's own command line never
-  # contains the app id, so its `pgrep` cannot match the launcher itself.
+  # are open. With --manual it starts the Manual screensaver: it then waits
+  # until every screensaver window on every output has closed, however it
+  # ended, and asks noctalia for a Lock exactly once. The launcher's own command
+  # line never contains the app id, so its `pgrep` cannot match the launcher
+  # itself.
+  #
+  # Each launcher holds a non-blocking flock for its whole life, so a launcher
+  # started meanwhile (a double Mod+Ctrl+L press, or the Idle screensaver firing
+  # during a Manual one) exits without doing anything. niri, not the launcher,
+  # spawns the foot windows, so they never inherit the lock fd.
   launch = pkgs.writeShellApplication {
     name = "nixos-screensaver-launch";
     runtimeInputs = [
       pkgs.jq
       pkgs.procps
+      pkgs.util-linux
       config.programs.niri.package
       config.programs.noctalia.package
     ];
     text = ''
-      lock=false
-      if [[ "''${1:-}" == "--lock" ]]; then
-        lock=true
+      usage() {
+        echo "usage: nixos-screensaver-launch [--manual]" >&2
+        exit 2
+      }
+
+      manual=false
+      if (($# > 1)); then
+        usage
+      elif (($# == 1)); then
+        [[ "$1" == "--manual" ]] || usage
+        manual=true
       fi
 
-      # A Screensaver is already running: do nothing new, not even wait to
-      # Lock, so a second Mod+Ctrl+L press doesn't start a second waiter.
-      pgrep -f '${appIdPattern}' >/dev/null && exit 0
+      # Another launcher is running: do nothing new.
+      exec 9>"''${XDG_RUNTIME_DIR:-/tmp}/nixos-screensaver-launch-$UID.lock"
+      flock -n 9 || exit 0
+
+      running() {
+        pgrep -f '${appIdPattern}' >/dev/null
+      }
 
       count() {
         niri msg -j windows | jq '[.[] | select(.app_id == "${appId}")] | length'
       }
+
+      # A Screensaver is already running (e.g. an Idle screensaver whose
+      # launcher has exited): do nothing new, not even wait to Lock.
+      running && exit 0
 
       focused=$(niri msg -j focused-output | jq -r '.name')
 
@@ -112,8 +135,8 @@
 
       niri msg action focus-monitor "$focused"
 
-      if $lock; then
-        while pgrep -f '${appIdPattern}' >/dev/null; do
+      if $manual; then
+        while running; do
           sleep 0.5
         done
         noctalia msg session lock
@@ -142,10 +165,10 @@ in {
     ];
 
     # Manual screensaver: a Lock follows when it ends.
-    binds."Mod+Ctrl+L".action.spawn = [(lib.getExe launch) "--lock"];
+    binds."Mod+Ctrl+L".action.spawn = [(lib.getExe launch) "--manual"];
   };
 
-  # Idle screensaver: no --lock, so it ends without a Lock; the idle Lock
+  # Idle screensaver: no --manual, so it ends without a Lock; the idle Lock
   # timeout stays the only idle Lock.
   programs.noctalia.settings.idle = {
     behavior_order = lib.mkBefore ["screensaver"];
