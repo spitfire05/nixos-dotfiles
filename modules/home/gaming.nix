@@ -5,7 +5,6 @@
   ...
 }: {
   imports = [curseforge.homeManagerModules.default];
-  programs.curseforge.enable = true;
 
   programs.mangohud = {
     enable = pkgs.stdenv.hostPlatform.isLinux;
@@ -25,6 +24,7 @@
 
   home.packages = with pkgs; [
     gamescope
+    wowup-cf
 
     # Custom wrapper to run games with gamemoderun + mangohud + selected Proton envs.
     (writeShellScriptBin "gamerun" ''

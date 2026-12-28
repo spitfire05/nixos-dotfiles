@@ -155,7 +155,7 @@
 
       {
         matches = [
-          {app-id = "curseforge";}
+          {app-id = "wowupcf";}
         ];
         open-on-workspace = "game";
       }
